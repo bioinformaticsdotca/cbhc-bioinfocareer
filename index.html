@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Matcher Widget</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            max-width: 650px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            border: 1px solid #e2e8f0;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--text-main);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .question-group {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 0.5rem;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 1rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text-main);
+            margin-top: 0.75rem;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+        
+        #results-area {
+            display: none;
+        }
+
+        .match-card {
+            background: #eff6ff;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            border-radius: 8px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .match-card h3 {
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            color: #1e3a8a;
+        }
+
+        .match-card p {
+            margin: 0;
+            color: #334155;
+            font-size: 0.95rem;
+        }
+        
+        .profile-link {
+            display: inline-block;
+            margin-top: 0.75rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .profile-link:hover {
+            text-decoration: underline;
+            color: var(--primary-hover);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* New CSS for User Summary */
+        .user-summary {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        .user-summary h3 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: #334155;
+            margin-bottom: 1rem;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 0.75rem;
+        }
+        .summary-item {
+            font-size: 0.9rem;
+            color: #475569;
+            display: flex;
+            align-items: center;
+        }
+        .summary-score {
+            font-weight: 700;
+            color: var(--primary-color);
+            background: #e0e7ff;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            margin-right: 0.75rem;
+            min-width: 35px;
+            text-align: center;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+
+        /* New CSS for Full Workup */
+        .full-workup {
+            margin-top: 3rem;
+            border-top: 2px dashed #e2e8f0;
+            padding-top: 2rem;
+        }
+        .full-workup h3 {
+            margin-top: 0;
+            color: var(--text-main);
+        }
+        .full-match-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .full-match-item:last-child {
+            border-bottom: none;
+        }
+        .full-match-title {
+            font-weight: 500;
+            color: #334155;
+            font-size: 0.95rem;
+        }
+        .score-wrap {
+            display: flex;
+            align-items: center;
+            min-width: 140px;
+            justify-content: flex-end;
+        }
+        .match-score-bar-container {
+            width: 80px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .match-score-bar {
+            height: 100%;
+            background: var(--primary-color);
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+        .score-text {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-left: 0.75rem;
+            min-width: 40px;
+            text-align: right;
+        }
+        .top-match-score {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+
+        /* Print Styles - crucial for the seminar output */
+        @media print {
+            body { 
+                background: white; 
+                margin: 0; 
+                padding: 0;
+                max-width: 100%; 
+            }
+            .card { 
+                box-shadow: none; 
+                border: none; 
+                padding: 0;
+            }
+            .no-print { 
+                display: none !important; 
+            }
+            #assessment-form, #form-area { 
+                display: none !important; 
+            }
+            #results-area { 
+                display: block !important; 
+            }
+            .profile-link {
+                display: none !important;
+            }
+            .match-card {
+                break-inside: avoid;
+                border: 1px solid #e2e8f0;
+                border-left: 5px solid var(--primary-color);
+            }
+            .user-summary {
+                break-inside: avoid;
+                border: 1px solid #cbd5e1;
+            }
+            @page {
+                margin: 2cm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div id="form-area">
+        <h2>Career Alignment Assessment</h2>
+        <p class="subtitle">Rate the following statements on a scale of 1 (Not at all) to 10 (Absolutely).</p>
+        
+        <form id="assessment-form">
+            <!-- Questions will now be generated here automatically by JavaScript -->
+            <div id="dynamic-questions-container"></div>
+
+            <button type="button" class="btn" onclick="calculateMatches()">Find My Matches</button>
+        </form>
+    </div>
+
+    <div id="results-area">
+        <h2>Your Top Career Matches</h2>
+
+        <div id="user-answers-summary" class="user-summary">
+            <!-- User answers will be injected here via JavaScript -->
+        </div>
+
+        <p class="subtitle">Based on your unique profile, here are the top 3 career paths that align best with your preferences:</p>
+        
+        <div id="matches-list">
+            <!-- Results will be injected here via JavaScript -->
+        </div>
+
+        <div class="full-workup">
+            <h3>Full Compatibility Breakdown</h3>
+            <p class="subtitle" style="margin-bottom: 1rem;">How your profile aligns with all careers in the database:</p>
+            <div id="full-matches-list">
+                <!-- Full list will be injected here via JavaScript -->
+            </div>
+        </div>
+
+        <div class="button-group no-print">
+            <button class="btn" onclick="window.print()">🖨️ Print Results</button>
+            <button class="btn btn-secondary" onclick="resetForm()">Take Assessment Again</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 1. ADD YOUR QUESTIONS HERE
+    // ==========================================
+    // Give each question a short, lowercase 'id'.
+    const assessmentQuestions = [
+        { id: "data", text: "1. Data Analysis & Statistics: Finding patterns in datasets, statistics, and extracting biological insights." },
+        { id: "software", text: "2. Software & Computing: Coding, building algorithms, and managing computing infrastructure." },
+        { id: "wetLab", text: "3. Wet Lab & Field Work: Hands-on physical work, running biological experiments, or collecting samples." },
+        { id: "discovery", text: "4. Scientific Discovery: Hypothesis-driven basic research, answering fundamental biological questions." },
+        { id: "clinical", text: "5. Clinical & Health Application: Direct impact on human health, translational medicine, and patient care." },
+        { id: "communication", text: "6. Communication & Education: Teaching, presenting, writing, and simplifying complex information." },
+        { id: "management", text: "7. Management & Infrastructure: Project management, leading teams, and maintaining large-scale resources." },
+        { id: "ethics", text: "8. Ethics, Policy & Compliance: Regulatory guidelines, bioethics, sustainability, and legal frameworks." }
+    ];
+
+    // ==========================================
+    // 2. ADD YOUR CAREER PROFILES HERE
+    // ==========================================
+    // VERY IMPORTANT: Every 'id' from the questions above MUST have a score (1-10) in EVERY career profile below.
+    const careers = [
+        {
+            title: "Biobank Lead",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Oversees the collection, storage, and ethical governance of biological samples, ensuring long-term resource sustainability and clinical integration.",
+            data: 7, software: 3, wetLab: 7, discovery: 4, clinical: 8, communication: 6, management: 10, ethics: 9
+        },
+        {
+            title: "Biocurator",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Translates raw biological data into structured, searchable knowledge by harmonizing data, developing ontologies, and mining literature.",
+            data: 10, software: 5, wetLab: 1, discovery: 6, clinical: 4, communication: 8, management: 3, ethics: 5
+        },
+        {
+            title: "Bioinformatics Researcher",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Uses computational tools, statistical programming, and multi-omics integration to answer fundamental biological questions and drive hypothesis-driven discovery.",
+            data: 10, software: 8, wetLab: 2, discovery: 10, clinical: 5, communication: 7, management: 4, ethics: 3
+        },
+        {
+            title: "Bioinformatics Software Developer",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Builds the algorithms, tools, and high-performance computing infrastructure that enable advanced biological analysis and research.",
+            data: 6, software: 10, wetLab: 1, discovery: 4, clinical: 2, communication: 5, management: 5, ethics: 2
+        },
+        {
+            title: "Conservation Officer",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Applies biological data, population genetics, and environmental policy to protect endangered species and manage natural habitats.",
+            data: 6, software: 3, wetLab: 9, discovery: 5, clinical: 1, communication: 7, management: 6, ethics: 9
+        },
+        {
+            title: "Core Facility Scientist",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Provides specialized technical expertise, advanced instrumentation, and high-end data generation for multiple collaborative research groups.",
+            data: 8, software: 5, wetLab: 10, discovery: 6, clinical: 4, communication: 8, management: 7, ethics: 4
+        },
+        {
+            title: "Discovery Biologist",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Focuses on target identification, high-throughput screening, and uncovering disease mechanisms to find new therapeutic targets.",
+            data: 7, software: 3, wetLab: 10, discovery: 10, clinical: 6, communication: 6, management: 4, ethics: 3
+        },
+        {
+            title: "Ethicist",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Navigates the moral, legal, and regulatory implications of biological research, data privacy, and equitable access to medicine.",
+            data: 2, software: 1, wetLab: 1, discovery: 3, clinical: 7, communication: 9, management: 4, ethics: 10
+        },
+        {
+            title: "Laboratory Technician",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Executes foundational wet-lab experiments, maintains precision instrumentation, and ensures strict quality control and laboratory safety.",
+            data: 4, software: 1, wetLab: 10, discovery: 3, clinical: 3, communication: 3, management: 4, ethics: 6
+        },
+        {
+            title: "Molecular Life Sciences Educator",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Trains the next generation of scientists by designing curricula, mentoring students, and simplifying complex molecular concepts.",
+            data: 4, software: 2, wetLab: 5, discovery: 5, clinical: 2, communication: 10, management: 5, ethics: 4
+        },
+        {
+            title: "Physician",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Applies biological and bioinformatics insights directly to patient care, clinical diagnostics, and personalized translational medicine.",
+            data: 5, software: 1, wetLab: 3, discovery: 4, clinical: 10, communication: 9, management: 5, ethics: 8
+        },
+        {
+            title: "Production Data Analyst",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Monitors and optimizes large-scale data generation processes, utilizing data visualization, automation, and quality assurance pipelines.",
+            data: 10, software: 7, wetLab: 2, discovery: 3, clinical: 2, communication: 5, management: 6, ethics: 4
+        },
+        {
+            title: "Research Infrastructure Bioinformatician",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Maintains the cloud architecture, APIs, and large-scale storage solutions that form the backbone of global biological datasets.",
+            data: 8, software: 9, wetLab: 1, discovery: 3, clinical: 2, communication: 5, management: 8, ethics: 4
+        },
+        {
+            title: "Sustainability Compliance Director",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Ensures scientific and industrial operations meet strict environmental, ethical, and corporate social responsibility standards.",
+            data: 5, software: 2, wetLab: 1, discovery: 1, clinical: 1, communication: 8, management: 9, ethics: 10
+        },
+        {
+            title: "University Lecturer",
+            url: "https://competency.ebi.ac.uk/",
+            desc: "Combines high-level independent academic research and scholarly publishing with formal classroom instruction and grant writing.",
+            data: 6, software: 3, wetLab: 5, discovery: 8, clinical: 2, communication: 10, management: 6, ethics: 4
+        }
+    ];
+
+    // ==========================================
+    // WIDGET LOGIC (No need to edit below this line)
+    // ==========================================
+
+    // Automatically build the sliders when the page loads
+    window.onload = function() {
+        const container = document.getElementById('dynamic-questions-container');
+        assessmentQuestions.forEach(q => {
+            container.innerHTML += `
+                <div class="question-group">
+                    <label>${q.text}</label>
+                    <input type="range" id="${q.id}" min="1" max="10" value="5">
+                    <div class="range-labels"><span>1 (Not at all)</span><span>10 (Absolutely)</span></div>
+                </div>
+            `;
+        });
+    };
+
+    function calculateMatches() {
+        // Calculate the "Distance" between User and Career Profiles dynamically
+        const maxPossibleDistance = assessmentQuestions.length * 9; // max difference per question is 9 (10 - 1)
+
+        const scoredCareers = careers.map(career => {
+            let distance = 0;
+            
+            // Loop through all questions to calculate the math automatically
+            assessmentQuestions.forEach(q => {
+                const userScore = parseInt(document.getElementById(q.id).value);
+                // Math.abs turns negative numbers into positive (e.g. 3 - 5 = -2 -> 2)
+                distance += Math.abs(userScore - career[q.id]);
+            });
+            
+            // ALGORITHM: Linear Manhattan Distance Percentage
+            const matchPercentage = Math.max(0, Math.round((1 - (distance / maxPossibleDistance)) * 100));
+            
+            return { ...career, matchScore: distance, percentage: matchPercentage };
+        });
+
+        // Sort by best match (lowest distance score)
+        scoredCareers.sort((a, b) => a.matchScore - b.matchScore);
+        
+        // Extract the Top 3
+        const top3 = scoredCareers.slice(0, 3);
+
+        // Render the User Answers Summary
+        const summaryContainer = document.getElementById('user-answers-summary');
+        let summaryHTML = '<h3>Your Provided Ratings:</h3><div class="summary-grid">';
+        assessmentQuestions.forEach(q => {
+            const userScore = document.getElementById(q.id).value;
+            // Clean up the text to just show the category name (e.g. remove "1. " and the description after ":")
+            const categoryTitle = q.text.split(':')[0].replace(/^\d+\.\s*/, '');
+            summaryHTML += `
+                <div class="summary-item">
+                    <span class="summary-score">${userScore}/10</span>
+                    <span>${categoryTitle}</span>
+                </div>
+            `;
+        });
+        summaryHTML += '</div>';
+        summaryContainer.innerHTML = summaryHTML;
+
+        // Render the Top 3 Results
+        const listContainer = document.getElementById('matches-list');
+        listContainer.innerHTML = ''; 
+
+        top3.forEach((match, index) => {
+            listContainer.innerHTML += `
+                <div class="match-card">
+                    <h3>#${index + 1}: ${match.title} <span class="top-match-score">${match.percentage}% Match</span></h3>
+                    <p>${match.desc}</p>
+                    <a href="${match.url}" target="_blank" class="profile-link">View EMBL-EBI Profile ↗</a>
+                </div>
+            `;
+        });
+
+        // Render the Full Workup
+        const fullListContainer = document.getElementById('full-matches-list');
+        fullListContainer.innerHTML = '';
+
+        scoredCareers.forEach((match, index) => {
+            fullListContainer.innerHTML += `
+                <div class="full-match-item">
+                    <span class="full-match-title">${index + 1}. ${match.title}</span>
+                    <div class="score-wrap">
+                        <div class="match-score-bar-container">
+                            <div class="match-score-bar" style="width: ${match.percentage}%"></div>
+                        </div>
+                        <span class="score-text">${match.percentage}%</span>
+                    </div>
+                </div>
+            `;
+        });
+
+        // Switch Views
+        document.getElementById('form-area').style.display = 'none';
+        document.getElementById('results-area').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        document.getElementById('form-area').style.display = 'block';
+        document.getElementById('results-area').style.display = 'none';
+        document.getElementById('assessment-form').reset();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
